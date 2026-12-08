@@ -849,69 +849,79 @@ $setting = $account->alertSetting ?? $globalSetting;
 
 @push('scripts')
 <script>
+try {
 @if($account->region)
-const map = L.map('accountMap', {
-    zoomControl: false,
-    attributionControl: false,
-    scrollWheelZoom: false,
-}).setView([{{ $account->region->latitude }}, {{ $account->region->longitude }}], 10);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles © Esri',
-    maxZoom: 18,
-}).addTo(map);
-L.control.zoom({ position: 'topright' }).addTo(map);
-const color = '{{ $account->category->color ?? "#6366f1" }}';
-const icon = L.divIcon({
-    html: `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`,
-    className: '', iconSize: [16,16], iconAnchor: [8,8]
-});
-L.marker([{{ $account->region->latitude }}, {{ $account->region->longitude }}], { icon })
-    .bindPopup(@js(e($account->display_name) . '<br>' . e($account->region->name)))
-    .addTo(map).openPopup();
+if (document.getElementById('accountMap') && typeof L !== 'undefined') {
+    const map = L.map('accountMap', {
+        zoomControl: false,
+        attributionControl: false,
+        scrollWheelZoom: false,
+    }).setView([{{ $account->region->latitude }}, {{ $account->region->longitude }}], 10);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles © Esri',
+        maxZoom: 18,
+    }).addTo(map);
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    const color = @json($account->category->color ?? '#6366f1');
+    const icon = L.divIcon({
+        html: `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`,
+        className: '', iconSize: [16,16], iconAnchor: [8,8]
+    });
+    L.marker([{{ $account->region->latitude }}, {{ $account->region->longitude }}], { icon })
+        .bindPopup(@json(e($account->display_name) . '<br>' . e($account->region->name)))
+        .addTo(map).openPopup();
+}
 @endif
+} catch (e) { console.error('Map init error:', e); }
 
+try {
 @if($snapshots30->count() >= 2)
-new Chart(document.getElementById('trendChart'), {
-    type: 'line',
-    data: {
-        labels: [{{ $snapshots30->map(fn($s) => '"' . \Carbon\Carbon::parse($s->recorded_at)->format('d M') . '"')->implode(',') }}],
-        datasets: [{
-            label: 'Followers',
-            data: [{{ $snapshots30->pluck('followers_count')->implode(',') }}],
-            borderColor: '#4F46E5',
-            backgroundColor: 'rgba(79,70,229,0.08)',
-            borderWidth: 2,
-            pointRadius: 3,
-            pointBackgroundColor: '#4F46E5',
-            tension: 0.4,
-            fill: true,
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: { display: false },
-            tooltip: {
-                callbacks: {
-                    label: ctx => ' ' + ctx.parsed.y.toLocaleString('id-ID') + ' followers'
-                }
-            }
+if (document.getElementById('trendChart') && typeof Chart !== 'undefined') {
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: @json($snapshots30->map(fn($s) => \Carbon\Carbon::parse($s->recorded_at)->format('d M'))->values()),
+            datasets: [{
+                label: 'Followers',
+                data: @json($snapshots30->pluck('followers_count')->values()),
+                borderColor: '#4F46E5',
+                backgroundColor: 'rgba(79,70,229,0.08)',
+                borderWidth: 2,
+                pointRadius: 3,
+                pointBackgroundColor: '#4F46E5',
+                tension: 0.4,
+                fill: true,
+            }]
         },
-        scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 11 }, maxTicksLimit: 8 } },
-            y: {
-                grid: { color: 'rgba(0,0,0,.05)' },
-                ticks: {
-                    font: { size: 11 },
-                    callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ' ' + ctx.parsed.y.toLocaleString('id-ID') + ' followers'
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 }, maxTicksLimit: 8 } },
+                y: {
+                    grid: { color: 'rgba(0,0,0,.05)' },
+                    ticks: {
+                        font: { size: 11 },
+                        callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v
+                    }
                 }
             }
         }
-    }
-});
+    });
+}
 @endif
+} catch (e) { console.error('Chart init error:', e); }
+</script>
 
+<script>
 (function initAccountShowUI() {
     var btns = document.querySelectorAll('[data-account-tab-btn]');
     var panels = document.querySelectorAll('[data-account-tab-panel]');
@@ -936,6 +946,27 @@ new Chart(document.getElementById('trendChart'), {
             switchTab(b.getAttribute('data-account-tab-btn'));
         });
     });
+
+    function showCopyToast(message, isError) {
+        var existing = document.getElementById('copyWaToast');
+        if (existing) existing.remove();
+        var toast = document.createElement('div');
+        toast.id = 'copyWaToast';
+        toast.setAttribute('role', 'status');
+        toast.className = 'fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition';
+        toast.style.background = '#ffffff';
+        toast.style.border = isError ? '1px solid #fecaca' : '1px solid #bbf7d0';
+        toast.style.borderLeft = isError ? '4px solid #ef4444' : '4px solid #10b981';
+        toast.style.color = isError ? '#991b1b' : '#065f46';
+        var icon = document.createElement('i');
+        icon.className = isError ? 'fas fa-exclamation-circle text-red-500' : 'fas fa-check-circle text-emerald-500';
+        var span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(icon);
+        toast.appendChild(span);
+        document.body.appendChild(toast);
+        setTimeout(function () { if (toast && toast.parentElement) toast.remove(); }, 2800);
+    }
 
     function fallbackCopyText(text) {
         var ta = document.createElement('textarea');
@@ -965,6 +996,7 @@ new Chart(document.getElementById('trendChart'), {
                 btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'hover:bg-emerald-100', 'border', 'border-emerald-200');
                 btn.classList.add('bg-emerald-600', 'text-white');
                 if (label) label.textContent = 'Tersalin!';
+                showCopyToast('Data admin berhasil disalin ke clipboard!', false);
                 setTimeout(function () {
                     btn.classList.remove('bg-emerald-600', 'text-white');
                     btn.classList.add('bg-emerald-50', 'text-emerald-700', 'hover:bg-emerald-100', 'border', 'border-emerald-200');
@@ -975,9 +1007,11 @@ new Chart(document.getElementById('trendChart'), {
             if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(txt).then(showSuccess).catch(function () {
                     if (fallbackCopyText(txt)) showSuccess();
+                    else showCopyToast('Gagal menyalin ke clipboard.', true);
                 });
             } else {
                 if (fallbackCopyText(txt)) showSuccess();
+                else showCopyToast('Gagal menyalin ke clipboard.', true);
             }
         });
     });
