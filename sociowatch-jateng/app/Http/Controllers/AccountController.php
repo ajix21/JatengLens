@@ -48,6 +48,7 @@ class AccountController extends Controller
         'admins.*.status'             => 'nullable|string|max:100',
         'admins.*.agama'              => 'nullable|string|max:50',
         'admins.*.ttl'                => 'nullable|string|max:255',
+        'admins.*.jenis_kelamin'      => 'nullable|string|max:30',
         'admins.*.occupation'         => 'nullable|string|max:255',
         'admins.*.alamat'             => 'nullable|string',
         'admins.*.phone'              => 'nullable|string|max:30',

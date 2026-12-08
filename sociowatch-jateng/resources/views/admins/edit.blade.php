@@ -123,6 +123,17 @@
         </div>
 
         <div>
+            <label class="block text-sm font-medium text-gray-600 mb-1">Jenis Kelamin</label>
+            <select name="jenis_kelamin"
+                    class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-300 focus:outline-none">
+                <option value="">Otomatis dari NIK / Pilih...</option>
+                <option value="Laki-laki" {{ old('jenis_kelamin', $admin->jenis_kelamin) === 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                <option value="Perempuan" {{ old('jenis_kelamin', $admin->jenis_kelamin) === 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+            </select>
+            @error('jenis_kelamin') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
             <label class="block text-sm font-medium text-gray-600 mb-1">Pekerjaan</label>
             <input type="text" name="occupation" value="{{ old('occupation', $admin->occupation) }}"
                    class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-300 focus:outline-none">

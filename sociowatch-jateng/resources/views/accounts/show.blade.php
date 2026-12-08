@@ -212,9 +212,9 @@ $setting = $account->alertSetting ?? $globalSetting;
                                             KK: {{ $admin->no_kk }}
                                         </div>
                                         @endif
+                                        <textarea class="hidden" data-wa-source aria-hidden="true">{{ $waReport }}</textarea>
                                         <button type="button"
                                                 data-copy-wa-btn
-                                                data-wa-text="{{ $waReport }}"
                                                 class="text-[0.7rem] px-2.5 py-1 rounded-md font-semibold transition flex items-center gap-1 shadow-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"
                                                 title="Salin format data admin untuk laporan WhatsApp">
                                             <i class="fab fa-whatsapp text-emerald-600"></i>
@@ -227,23 +227,28 @@ $setting = $account->alertSetting ?? $globalSetting;
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-gray-700 mb-2.5 font-mono">
                                     <div class="flex items-baseline gap-1.5">
                                         <span class="text-gray-400 font-sans">•</span>
-                                        <span class="font-semibold text-gray-500 font-sans">Nama:</span>
-                                        <span class="text-gray-900 font-sans font-medium">{{ $admin->full_name }}</span>
-                                    </div>
-                                    <div class="flex items-baseline gap-1.5">
-                                        <span class="text-gray-400 font-sans">•</span>
                                         <span class="font-semibold text-gray-500 font-sans">NIK:</span>
                                         <span class="text-gray-900">{{ $admin->nik ?: '-' }}</span>
                                     </div>
                                     <div class="flex items-baseline gap-1.5">
                                         <span class="text-gray-400 font-sans">•</span>
-                                        <span class="font-semibold text-gray-500 font-sans">No KK:</span>
+                                        <span class="font-semibold text-gray-500 font-sans">No. KK:</span>
                                         <span class="text-gray-900">{{ $admin->no_kk ?: '-' }}</span>
                                     </div>
                                     <div class="flex items-baseline gap-1.5">
                                         <span class="text-gray-400 font-sans">•</span>
-                                        <span class="font-semibold text-gray-500 font-sans">Status:</span>
-                                        <span class="text-gray-900 font-sans">{{ $admin->status ?: '-' }}</span>
+                                        <span class="font-semibold text-gray-500 font-sans">Nama:</span>
+                                        <span class="text-gray-900 font-sans font-medium">{{ $admin->full_name }}</span>
+                                    </div>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-gray-400 font-sans">•</span>
+                                        <span class="font-semibold text-gray-500 font-sans">TTL:</span>
+                                        <span class="text-gray-900 font-sans">{{ $admin->ttl ?: '-' }}</span>
+                                    </div>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-gray-400 font-sans">•</span>
+                                        <span class="font-semibold text-gray-500 font-sans">Jenis Kelamin:</span>
+                                        <span class="text-gray-900 font-sans">{{ $admin->resolved_jenis_kelamin ?: '-' }}</span>
                                     </div>
                                     <div class="flex items-baseline gap-1.5">
                                         <span class="text-gray-400 font-sans">•</span>
@@ -252,8 +257,8 @@ $setting = $account->alertSetting ?? $globalSetting;
                                     </div>
                                     <div class="flex items-baseline gap-1.5">
                                         <span class="text-gray-400 font-sans">•</span>
-                                        <span class="font-semibold text-gray-500 font-sans">TTL:</span>
-                                        <span class="text-gray-900 font-sans">{{ $admin->ttl ?: '-' }}</span>
+                                        <span class="font-semibold text-gray-500 font-sans">Status Perkawinan:</span>
+                                        <span class="text-gray-900 font-sans">{{ $admin->status ?: '-' }}</span>
                                     </div>
                                     <div class="flex items-baseline gap-1.5">
                                         <span class="text-gray-400 font-sans">•</span>
@@ -932,21 +937,48 @@ new Chart(document.getElementById('trendChart'), {
         });
     });
 
+    function fallbackCopyText(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+    }
+
     document.querySelectorAll('[data-copy-wa-btn]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            var txt = btn.getAttribute('data-wa-text') || '';
+            var src = btn.previousElementSibling && btn.previousElementSibling.hasAttribute('data-wa-source')
+                ? btn.previousElementSibling
+                : null;
+            var txt = src ? src.value : (btn.getAttribute('data-wa-text') || '');
             var label = btn.querySelector('[data-copy-wa-label]');
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(txt).catch(function () {});
+
+            function showSuccess() {
+                btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'hover:bg-emerald-100', 'border', 'border-emerald-200');
+                btn.classList.add('bg-emerald-600', 'text-white');
+                if (label) label.textContent = 'Tersalin!';
+                setTimeout(function () {
+                    btn.classList.remove('bg-emerald-600', 'text-white');
+                    btn.classList.add('bg-emerald-50', 'text-emerald-700', 'hover:bg-emerald-100', 'border', 'border-emerald-200');
+                    if (label) label.textContent = 'Salin Format WA';
+                }, 2000);
             }
-            btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'hover:bg-emerald-100', 'border', 'border-emerald-200');
-            btn.classList.add('bg-emerald-600', 'text-white');
-            if (label) label.textContent = 'Tersalin!';
-            setTimeout(function () {
-                btn.classList.remove('bg-emerald-600', 'text-white');
-                btn.classList.add('bg-emerald-50', 'text-emerald-700', 'hover:bg-emerald-100', 'border', 'border-emerald-200');
-                if (label) label.textContent = 'Salin Format WA';
-            }, 2000);
+
+            if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(showSuccess).catch(function () {
+                    if (fallbackCopyText(txt)) showSuccess();
+                });
+            } else {
+                if (fallbackCopyText(txt)) showSuccess();
+            }
         });
     });
 })();

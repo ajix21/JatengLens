@@ -253,9 +253,10 @@
             grid.appendChild(makeField('Alias / Panggilan', 'alias', data.alias));
             grid.appendChild(makeField('NIK', 'nik', data.nik, { maxlength: 20, placeholder: '16 digit NIK' }));
             grid.appendChild(makeField('No. KK (Kartu Keluarga)', 'no_kk', data.no_kk, { maxlength: 20, placeholder: '16 digit No. KK' }));
-            grid.appendChild(makeField('Status', 'status', data.status, { placeholder: 'Misal: Lajang / Menikah' }));
+            grid.appendChild(makeField('Status Perkawinan', 'status', data.status, { placeholder: 'Misal: Belum Kawin / Kawin' }));
             grid.appendChild(makeField('Agama', 'agama', data.agama, { placeholder: 'Misal: Islam' }));
             grid.appendChild(makeField('Tempat, Tanggal Lahir (TTL)', 'ttl', data.ttl, { placeholder: 'Misal: Semarang, 12 Mei 1998' }));
+            grid.appendChild(makeField('Jenis Kelamin', 'jenis_kelamin', data.jenis_kelamin, { placeholder: 'Laki-laki / Perempuan' }));
             grid.appendChild(makeField('Pekerjaan', 'occupation', data.occupation, { placeholder: 'Misal: Mahasiswa / Swasta' }));
             grid.appendChild(makeField('No. HP / WhatsApp', 'phone', data.phone, { placeholder: '08xxxxxxxx' }));
             grid.appendChild(makeField('Email', 'email', data.email, { type: 'email' }));

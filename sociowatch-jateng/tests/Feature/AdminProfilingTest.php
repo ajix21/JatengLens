@@ -46,16 +46,19 @@ class AdminProfilingTest extends TestCase
 
         $waText = $admin->toWhatsAppText();
 
-        $this->assertStringContainsString('* Nama: Ahmad Fauzi (Alias: Fauzi)', $waText);
-        $this->assertStringContainsString('* NIK: 3374011234567890', $waText);
-        $this->assertStringContainsString('* No KK: 3374019876543210', $waText);
-        $this->assertStringContainsString('* Status: Lajang', $waText);
-        $this->assertStringContainsString('* Agama: Islam', $waText);
-        $this->assertStringContainsString('* TTL: Semarang, 15 Juli 1999', $waText);
-        $this->assertStringContainsString('* Pekerjaan: Aktivis / Mahasiswa', $waText);
-        $this->assertStringContainsString('* Alamat: Jl. Tembalang Baru No. 10, Kota Semarang', $waText);
-        $this->assertStringContainsString('* No HP/WA: 081234567890', $waText);
-        $this->assertStringContainsString('* Catatan: Koordinator Aksi Advokasi Kebijakan Publik', $waText);
+        $expected = implode("\n", [
+            '== Data Admin ==',
+            '* NIK: 3374011234567890',
+            '* No. KK: 3374019876543210',
+            '* Nama: Ahmad Fauzi (Alias: Fauzi)',
+            '* TTL: Semarang, 15 Juli 1999',
+            '* Jenis Kelamin: Laki-laki',
+            '* Agama: Islam',
+            '* Status Perkawinan: Lajang',
+            '* Pekerjaan: Aktivis / Mahasiswa',
+            '* Alamat: Jl. Tembalang Baru No. 10, Kota Semarang',
+        ]);
+        $this->assertSame($expected, $waText);
     }
 
     public function test_account_show_renders_admin_profiling_and_copy_button(): void
@@ -81,10 +84,11 @@ class AdminProfilingTest extends TestCase
         $response->assertOk();
         $response->assertSee('Siti Rahma');
         $response->assertSee('Salin Format WA');
-        $response->assertSee('No KK:');
+        $response->assertSee('No. KK:');
         $response->assertSee('3374091122334455');
-        $response->assertSee('Status:');
+        $response->assertSee('Status Perkawinan:');
         $response->assertSee('Menikah');
+        $response->assertSee('Jenis Kelamin:');
         $response->assertSee('Agama:');
         $response->assertSee('TTL:');
         $response->assertSee('Kudus, 20 Agustus 1995');

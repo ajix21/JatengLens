@@ -17,6 +17,7 @@ class AccountAdmin extends Model
         'status',
         'agama',
         'ttl',
+        'jenis_kelamin',
         'occupation',
         'alamat',
         'phone',
@@ -43,27 +44,48 @@ class AccountAdmin extends Model
     }
 
     /**
+     * Kembalikan jenis kelamin tersimpan, atau deteksi otomatis dari digit tanggal lahir NIK (16 digit).
+     */
+    public function getResolvedJenisKelaminAttribute(): ?string
+    {
+        if (! empty($this->jenis_kelamin)) {
+            return $this->jenis_kelamin;
+        }
+
+        $nik = preg_replace('/\D/', '', (string) ($this->nik ?? ''));
+        if (strlen($nik) === 16) {
+            $day = (int) substr($nik, 6, 2);
+            if ($day >= 41 && $day <= 71) {
+                return 'Perempuan';
+            }
+            if ($day >= 1 && $day <= 31) {
+                return 'Laki-laki';
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Format ringkas data admin untuk kemudahan pelaporan WhatsApp.
      */
     public function toWhatsAppText(): string
     {
-        $lines = [];
         $nama = $this->full_name . ($this->alias ? " (Alias: {$this->alias})" : '');
-        $lines[] = "* Nama: " . ($nama ?: '-');
-        $lines[] = "* NIK: " . ($this->nik ?: '-');
-        $lines[] = "* No KK: " . ($this->no_kk ?: '-');
-        $lines[] = "* Status: " . ($this->status ?: '-');
-        $lines[] = "* Agama: " . ($this->agama ?: '-');
-        $lines[] = "* TTL: " . ($this->ttl ?: '-');
-        $lines[] = "* Pekerjaan: " . ($this->occupation ?: '-');
-        $lines[] = "* Alamat: " . ($this->alamat ?: '-');
-        if ($this->phone) {
-            $lines[] = "* No HP/WA: " . $this->phone;
-        }
-        if ($this->affiliation) {
-            $lines[] = "* Afiliasi: " . $this->affiliation;
-        }
-        $lines[] = "* Catatan: " . ($this->notes ?: '-');
+        $jenisKelamin = $this->resolved_jenis_kelamin;
+
+        $lines = [
+            '== Data Admin ==',
+            '* NIK: ' . ($this->nik ?: '-'),
+            '* No. KK: ' . ($this->no_kk ?: '-'),
+            '* Nama: ' . ($nama ?: '-'),
+            '* TTL: ' . ($this->ttl ?: '-'),
+            '* Jenis Kelamin: ' . ($jenisKelamin ?: '-'),
+            '* Agama: ' . ($this->agama ?: '-'),
+            '* Status Perkawinan: ' . ($this->status ?: '-'),
+            '* Pekerjaan: ' . ($this->occupation ?: '-'),
+            '* Alamat: ' . ($this->alamat ?: '-'),
+        ];
 
         return implode("\n", $lines);
     }
